@@ -3,6 +3,8 @@
 const C=window.RV_CONFIG,KEY='gj-review:'+C.rev,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const blank={items:{},qs:{},all:'',who:'',go:'',seen:{},intro:0,sent:[]};
 let st;try{st=Object.assign(structuredClone(blank),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{st=structuredClone(blank)}
+// 換新一輪時，把上一輪還沒送出的修改和名字帶過來（送出過的不帶）
+try{if(C.prev&&!localStorage.getItem(KEY)){const o=JSON.parse(localStorage.getItem('gj-review:'+C.prev)||'null');if(o){st.who=o.who||'';for(const[id,i]of Object.entries(o.items||{}))if(i.t>(i.sent||0))st.items[id]={...i,sent:0};localStorage.setItem(KEY,JSON.stringify(st))}}}catch{}
 let canSave=true;const save=()=>{if(Object.values(st.items).some(i=>i.path===page[0]))st.seen[page[0]]=1;try{localStorage.setItem(KEY,JSON.stringify(st))}catch{canSave=false}bar()};
 const page=C.pages.find(p=>location.pathname.replace(/index\.html$/,'')===C.base+p[0])||C.pages[0];
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='on')for(const[x,f]of Object.entries(v))e.addEventListener(x,f);else if(n in e&&typeof v!=='string')e[n]=v;else if(v!=null)e.setAttribute(n,v)}e.append(...k.filter(x=>x!=null));return e};
